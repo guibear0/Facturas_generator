@@ -219,8 +219,8 @@
         </div>
       </div>
       <div class="input-group">
-        <label>Fecha de Emisión</label
-        ><input type="date" id="dateFact" value="2026-02-02" />
+        <label>Fecha de Emisión</label>
+        <input type="date" id="dateFact" />
       </div>
 
       <h3>Información de Pago</h3>
@@ -490,6 +490,21 @@
       const irpfInput = document.getElementById("irpf");
       const totalInput = document.getElementById("totalDin");
 
+      // 1. Al cargar la página: Fecha de hoy automática y año dinámico
+      window.addEventListener("DOMContentLoaded", () => {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+
+        document.getElementById("dateFact").value = `${yyyy}-${mm}-${dd}`;
+
+        const numFactInput = document.getElementById("numFact");
+        if (numFactInput.value.startsWith("2026")) {
+          numFactInput.value = numFactInput.value.replace("2026", yyyy);
+        }
+      });
+
       function calcularTotal() {
         const base = parseFloat(baseInput.value) || 0;
         const iva = parseFloat(ivaInput.value) || 0;
@@ -530,20 +545,17 @@
         const eDir = `${document.getElementById("eCalle").value}, ${document.getElementById("eCP").value} ${document.getElementById("eLoc").value} (${document.getElementById("eProv").value})`;
         document.getElementById("p_eDir").innerText = eDir;
 
-        // Lógica DINÁMICA para Teléfono e Email
+        // Contactos Emisor
         const eTel = document.getElementById("eTel").value.trim();
         const eMail = document.getElementById("eMail").value.trim();
         const contactContainer = document.getElementById(
           "p_eContactos_container",
         );
-        contactContainer.innerHTML = ""; // Limpiar antes de generar
-
-        if (eTel) {
+        contactContainer.innerHTML = "";
+        if (eTel)
           contactContainer.innerHTML += `<div class="pdf-row"><span class="pdf-label">TELÉFONO:</span><span class="pdf-value">${eTel}</span></div>`;
-        }
-        if (eMail) {
+        if (eMail)
           contactContainer.innerHTML += `<div class="pdf-row"><span class="pdf-label">EMAIL:</span><span class="pdf-value">${eMail}</span></div>`;
-        }
 
         // Mapeo Cliente
         document.getElementById("p_cNom").innerText =
@@ -553,18 +565,38 @@
         const cDir = `${document.getElementById("cCalle").value}, ${document.getElementById("cCP").value} ${document.getElementById("cLoc").value} (${document.getElementById("cProv").value})`;
         document.getElementById("p_cDir").innerText = cDir;
 
-        // Factura y Totales
+        // Fecha DD/MM/YYYY
+        const fechaValor = document.getElementById("dateFact").value;
+        const [y, m, d] = fechaValor.split("-");
+        const fechaFormateada = `${d}/${m}/${y}`;
+
         document.getElementById("p_num").innerText =
           document.getElementById("numFact").value;
-        document.getElementById("p_fecha").innerText =
-          document.getElementById("dateFact").value;
+        document.getElementById("p_fecha").innerText = fechaFormateada;
         document.getElementById("p_concept").innerText =
           document.getElementById("concept").value;
-        document.getElementById("p_pago").innerText =
-          document.getElementById("pago").value;
-        document.getElementById("p_iban").innerText =
-          document.getElementById("iban").value;
 
+        // --- LÓGICA DE CONDICIÓN POR IBAN ---
+        const ibanValor = document.getElementById("iban").value.trim();
+        const pagoValor = document.getElementById("pago").value.trim();
+
+        // Accedemos al contenedor gris de Información de Pago
+        const pagoSection = document
+          .getElementById("p_iban")
+          .closest("div").parentElement;
+
+        if (!ibanValor) {
+          // Si no hay IBAN, ocultamos todo el bloque
+          pagoSection.style.display = "none";
+        } else {
+          // Si hay IBAN, mostramos y rellenamos
+          pagoSection.style.display = "block";
+          document.getElementById("p_iban").innerText = ibanValor;
+          document.getElementById("p_pago").innerText =
+            pagoValor || "Transferencia Bancaria";
+        }
+
+        // Totales
         document.getElementById("p_base_col").innerText =
           base.toFixed(2) + " €";
         document.getElementById("p_iva_col").innerText =
