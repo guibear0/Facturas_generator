@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Facturador Pro ES 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      :root {
+        --wa-green: #25d366;
+        --wa-dark: #075e54;
+        --glass: rgba(255, 255, 255, 0.9);
+      }
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #e5ddd5 0%, #ffffff 100%);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px 20px;
+      }
+      .container {
+        width: 100%;
+        max-width: 800px;
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 40px;
+        border-radius: 25px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        text-align: center;
+        color: var(--wa-dark);
+        margin-bottom: 30px;
+      }
+      h3 {
+        font-size: 0.95rem;
+        color: var(--wa-dark);
+        border-bottom: 2px solid var(--wa-green);
+        padding-bottom: 5px;
+        margin-top: 30px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .input-group {
+        margin-top: 15px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: bold;
+        color: #444;
+        margin-bottom: 5px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        background: #fff;
+        outline-color: var(--wa-green);
+        font-size: 0.9rem;
+      }
+      .btn-download {
+        width: 100%;
+        padding: 18px;
+        background: var(--wa-green);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        margin-top: 40px;
+        transition: transform 0.2s;
+      }
+      .btn-download:active {
+        transform: scale(0.98);
+      }
+
+      /* ESTILOS PDF */
+      #invoice-template {
+        display: none;
+        width: 210mm;
+        background: white;
+      }
+      .pdf-content {
+        padding: 20mm;
+        color: #333;
+      }
+      .pdf-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .pdf-label {
+        font-weight: bold;
+        color: #666;
+        font-size: 0.85rem;
+      }
+      .pdf-value {
+        text-align: right;
+        color: #111;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Generador de Facturas</h1>
+
+      <h3>Tus Datos (Emisor)</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Nombre / Razón Social</label
+          ><input type="text" id="eNom" placeholder="Tu nombre" />
+        </div>
+        <div class="input-group">
+          <label>NIF / CIF</label
+          ><input type="text" id="eNif" placeholder="12345678Z" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Dirección (Calle, número, piso)</label
+        ><input type="text" id="eCalle" placeholder="Calle Ejemplo 1" />
+      </div>
+      <div class="grid-3">
+        <div class="input-group">
+          <label>Cód. Postal</label
+          ><input type="text" id="eCP" placeholder="28001" />
+        </div>
+        <div class="input-group">
+          <label>Localidad</label
+          ><input type="text" id="eLoc" placeholder="Madrid" />
+        </div>
+        <div class="input-group">
+          <label>Provincia</label
+          ><input type="text" id="eProv" placeholder="Madrid" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Teléfono (Opcional)</label><input type="text" id="eTel" />
+        </div>
+        <div class="input-group">
+          <label>Email (Opcional)</label><input type="text" id="eMail" />
+        </div>
+      </div>
+
+      <h3>Datos del Cliente</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Razón Social Cliente</label><input type="text" id="cNom" />
+        </div>
+        <div class="input-group">
+          <label>NIF / CIF Cliente</label><input type="text" id="cNif" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Dirección Cliente</label><input type="text" id="cCalle" />
+      </div>
+      <div class="grid-3">
+        <div class="input-group">
+          <label>Cód. Postal</label><input type="text" id="cCP" />
+        </div>
+        <div class="input-group">
+          <label>Localidad</label><input type="text" id="cLoc" />
+        </div>
+        <div class="input-group">
+          <label>Provincia</label><input type="text" id="cProv" />
+        </div>
+      </div>
+
+      <h3>Detalles de la Factura</h3>
+      <div class="input-group">
+        <label>Concepto principal</label><input type="text" id="concept" />
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Base Imponible (€)</label
+          ><input type="number" id="base" step="0.01" value="0.00" />
+        </div>
+        <div class="input-group">
+          <label>Total Factura (€)</label
+          ><input type="number" id="totalDin" step="0.01" value="0.00" />
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="input-group">
+          <label>IVA (%)</label><input type="number" id="iva" value="21" />
+        </div>
+        <div class="input-group">
+          <label>IRPF (%)</label><input type="number" id="irpf" value="0" />
+        </div>
+        <div class="input-group">
+          <label>Nº Factura</label
+          ><input type="text" id="numFact" value="2026-001" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Fecha de Emisión</label
+        ><input type="date" id="dateFact" value="2026-02-02" />
+      </div>
+
+      <h3>Información de Pago</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>Forma de Pago</label
+          ><input type="text" id="pago" value="Transferencia Bancaria" />
+        </div>
+        <div class="input-group">
+          <label>IBAN</label
+          ><input type="text" id="iban" placeholder="ES12 3456..." />
+        </div>
+      </div>
+
+      <button class="btn-download" onclick="generarPDF()">
+        Descargar Factura PDF
+      </button>
+    </div>
+
+    <div id="invoice-template">
+      <div class="pdf-content">
+        <div
+          style="
+            border-bottom: 4px solid #25d366;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+          "
+        >
+          <div class="pdf-row" style="border: none">
+            <span class="pdf-label" style="font-size: 1.1rem; color: #000"
+              >FACTURA Nº:</span
+            ><span
+              class="pdf-value"
+              style="font-weight: bold; font-size: 1.1rem"
+              id="p_num"
+            ></span>
+          </div>
+          <div class="pdf-row" style="border: none">
+            <span class="pdf-label">FECHA DE EMISIÓN:</span
+            ><span class="pdf-value" id="p_fecha"></span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 25px" id="p_emisor_box">
+          <h3
+            style="
+              color: #075e54;
+              margin: 0 0 10px 0;
+              border-bottom: 1px solid #eee;
+              font-size: 0.8rem;
+            "
+          >
+            DATOS DEL EMISOR
+          </h3>
+          <div class="pdf-row">
+            <span class="pdf-label">NOMBRE / RAZÓN SOCIAL:</span
+            ><span class="pdf-value" id="p_eNom"></span>
+          </div>
+          <div class="pdf-row">
+            <span class="pdf-label">NIF / CIF:</span
+            ><span class="pdf-value" id="p_eNif"></span>
+          </div>
+          <div class="pdf-row">
+            <span class="pdf-label">DIRECCIÓN:</span
+            ><span class="pdf-value" id="p_eDir"></span>
+          </div>
+          <div id="p_eContactos_container"></div>
+        </div>
+
+        <div style="margin-bottom: 25px">
+          <h3
+            style="
+              color: #075e54;
+              margin: 0 0 10px 0;
+              border-bottom: 1px solid #eee;
+              font-size: 0.8rem;
+            "
+          >
+            DATOS DEL CLIENTE
+          </h3>
+          <div class="pdf-row">
+            <span class="pdf-label">RAZÓN SOCIAL:</span
+            ><span class="pdf-value" id="p_cNom"></span>
+          </div>
+          <div class="pdf-row">
+            <span class="pdf-label">NIF / CIF CLIENTE:</span
+            ><span class="pdf-value" id="p_cNif"></span>
+          </div>
+          <div class="pdf-row">
+            <span class="pdf-label">DIRECCIÓN:</span
+            ><span class="pdf-value" id="p_cDir"></span>
+          </div>
+        </div>
+
+        <table
+          style="width: 100%; border-collapse: collapse; margin-bottom: 25px"
+        >
+          <thead style="background: #f8f9fa">
+            <tr>
+              <th
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: left;
+                  font-size: 0.8rem;
+                "
+              >
+                CONCEPTO
+              </th>
+              <th
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-size: 0.8rem;
+                "
+              >
+                BASE
+              </th>
+              <th
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-size: 0.8rem;
+                "
+              >
+                IVA
+              </th>
+              <th
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-size: 0.8rem;
+                "
+              >
+                TOTAL
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  font-size: 0.85rem;
+                "
+                id="p_concept"
+              ></td>
+              <td
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-size: 0.85rem;
+                "
+                id="p_base_col"
+              ></td>
+              <td
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-size: 0.85rem;
+                "
+                id="p_iva_col"
+              ></td>
+              <td
+                style="
+                  border: 1px solid #ddd;
+                  padding: 10px;
+                  text-align: right;
+                  font-weight: bold;
+                  font-size: 0.85rem;
+                "
+                id="p_total_col"
+              ></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          style="
+            margin-left: auto;
+            width: 280px;
+            background: #fafafa;
+            padding: 12px;
+            border: 1px solid #ddd;
+          "
+        >
+          <div class="pdf-row" style="border-color: #eee; padding: 3px 0">
+            <span class="pdf-label">SUBTOTAL (BASE):</span
+            ><span class="pdf-value" id="p_base_res"></span>
+          </div>
+          <div class="pdf-row" style="border-color: #eee; padding: 3px 0">
+            <span class="pdf-label">IVA (<span id="p_iva_per"></span>%):</span
+            ><span class="pdf-value" id="p_iva_res"></span>
+          </div>
+          <div
+            id="p_irpf_row"
+            class="pdf-row"
+            style="color: #d32f2f; border-color: #eee; padding: 3px 0"
+          >
+            <span class="pdf-label" style="color: #d32f2f"
+              >RETENCIÓN IRPF (<span id="p_irpf_per"></span>%):</span
+            ><span class="pdf-value">-<span id="p_irpf_res"></span></span>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-top: 8px;
+              padding-top: 8px;
+              border-top: 2px solid #333;
+            "
+          >
+            <span style="font-weight: bold; font-size: 1rem"
+              >TOTAL A COBRAR:</span
+            >
+            <span
+              style="font-weight: bold; font-size: 1rem"
+              id="p_total"
+            ></span>
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-top: 40px;
+            border: 1px solid #eee;
+            padding: 15px;
+            background: #fcfcfc;
+          "
+        >
+          <h4
+            style="
+              margin: 0 0 10px 0;
+              font-size: 0.8rem;
+              color: #075e54;
+              border-bottom: 1px solid #eee;
+              padding-bottom: 4px;
+            "
+          >
+            DATOS DE PAGO
+          </h4>
+          <div class="pdf-row" style="border: none; padding: 2px 0">
+            <span class="pdf-label">MÉTODO:</span
+            ><span class="pdf-value" id="p_pago"></span>
+          </div>
+          <div class="pdf-row" style="border: none; padding: 2px 0">
+            <span class="pdf-label">IBAN:</span
+            ><span
+              class="pdf-value"
+              style="font-family: monospace"
+              id="p_iban"
+            ></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const baseInput = document.getElementById("base");
+      const ivaInput = document.getElementById("iva");
+      const irpfInput = document.getElementById("irpf");
+      const totalInput = document.getElementById("totalDin");
+
+      function calcularTotal() {
+        const base = parseFloat(baseInput.value) || 0;
+        const iva = parseFloat(ivaInput.value) || 0;
+        const irpf = parseFloat(irpfInput.value) || 0;
+        const total = base + (base * iva) / 100 - (base * irpf) / 100;
+        totalInput.value = total.toFixed(2);
+      }
+
+      function recalcularBase() {
+        const total = parseFloat(totalInput.value) || 0;
+        const iva = parseFloat(ivaInput.value) || 0;
+        const irpf = parseFloat(irpfInput.value) || 0;
+        const baseCalc = total / (1 + iva / 100 - irpf / 100);
+        baseInput.value = baseCalc.toFixed(2);
+      }
+
+      baseInput.addEventListener("input", calcularTotal);
+      ivaInput.addEventListener("input", calcularTotal);
+      irpfInput.addEventListener("input", calcularTotal);
+      totalInput.addEventListener("input", recalcularBase);
+
+      function generarPDF() {
+        const btn = document.querySelector(".btn-download");
+        const element = document.getElementById("invoice-template");
+        btn.innerText = "Generando...";
+        btn.disabled = true;
+
+        const base = parseFloat(baseInput.value) || 0;
+        const iva = parseFloat(ivaInput.value) || 0;
+        const irpf = parseFloat(irpfInput.value) || 0;
+        const ivaEur = (base * iva) / 100;
+
+        // Mapeo Datos Emisor
+        document.getElementById("p_eNom").innerText =
+          document.getElementById("eNom").value;
+        document.getElementById("p_eNif").innerText =
+          document.getElementById("eNif").value;
+        const eDir = `${document.getElementById("eCalle").value}, ${document.getElementById("eCP").value} ${document.getElementById("eLoc").value} (${document.getElementById("eProv").value})`;
+        document.getElementById("p_eDir").innerText = eDir;
+
+        // Lógica DINÁMICA para Teléfono e Email
+        const eTel = document.getElementById("eTel").value.trim();
+        const eMail = document.getElementById("eMail").value.trim();
+        const contactContainer = document.getElementById(
+          "p_eContactos_container",
+        );
+        contactContainer.innerHTML = ""; // Limpiar antes de generar
+
+        if (eTel) {
+          contactContainer.innerHTML += `<div class="pdf-row"><span class="pdf-label">TELÉFONO:</span><span class="pdf-value">${eTel}</span></div>`;
+        }
+        if (eMail) {
+          contactContainer.innerHTML += `<div class="pdf-row"><span class="pdf-label">EMAIL:</span><span class="pdf-value">${eMail}</span></div>`;
+        }
+
+        // Mapeo Cliente
+        document.getElementById("p_cNom").innerText =
+          document.getElementById("cNom").value;
+        document.getElementById("p_cNif").innerText =
+          document.getElementById("cNif").value;
+        const cDir = `${document.getElementById("cCalle").value}, ${document.getElementById("cCP").value} ${document.getElementById("cLoc").value} (${document.getElementById("cProv").value})`;
+        document.getElementById("p_cDir").innerText = cDir;
+
+        // Factura y Totales
+        document.getElementById("p_num").innerText =
+          document.getElementById("numFact").value;
+        document.getElementById("p_fecha").innerText =
+          document.getElementById("dateFact").value;
+        document.getElementById("p_concept").innerText =
+          document.getElementById("concept").value;
+        document.getElementById("p_pago").innerText =
+          document.getElementById("pago").value;
+        document.getElementById("p_iban").innerText =
+          document.getElementById("iban").value;
+
+        document.getElementById("p_base_col").innerText =
+          base.toFixed(2) + " €";
+        document.getElementById("p_iva_col").innerText =
+          ivaEur.toFixed(2) + " €";
+        document.getElementById("p_total_col").innerText =
+          (base + ivaEur).toFixed(2) + " €";
+        document.getElementById("p_base_res").innerText =
+          base.toFixed(2) + " €";
+        document.getElementById("p_iva_per").innerText = iva;
+        document.getElementById("p_iva_res").innerText =
+          ivaEur.toFixed(2) + " €";
+
+        const irpfRow = document.getElementById("p_irpf_row");
+        if (irpf > 0) {
+          document.getElementById("p_irpf_per").innerText = irpf;
+          document.getElementById("p_irpf_res").innerText =
+            ((base * irpf) / 100).toFixed(2) + " €";
+          irpfRow.style.display = "flex";
+        } else {
+          irpfRow.style.display = "none";
+        }
+        document.getElementById("p_total").innerText =
+          parseFloat(totalInput.value).toFixed(2) + " €";
+
+        element.style.display = "block";
+        const opt = {
+          margin: 0,
+          filename: `Factura_${document.getElementById("numFact").value}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            scrollY: 0,
+            windowHeight: element.scrollHeight,
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: "avoid" },
+        };
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            element.style.display = "none";
+            btn.innerText = "Descargar Factura PDF";
+            btn.disabled = false;
+          });
+      }
+    </script>
+  </body>
+</html>
